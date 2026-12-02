@@ -41,7 +41,7 @@
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; font-size: 16px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; font-size: 16px; }
 
   body {
     background: var(--bg);
@@ -89,6 +89,7 @@
     margin-left: auto;
     margin-right: 1.5rem;
   }
+  .theme-toggle[hidden] { display: none; }
   .theme-toggle:hover { border-color: var(--accent); background: var(--accent-dim); }
   .theme-toggle svg {
     width: 18px; height: 18px;
@@ -741,7 +742,24 @@
 
   @media (max-width: 768px) {
     nav { padding: 1.2rem 1.5rem; }
-    .mobile-toggle { display: block; }
+    nav.menu-ready .mobile-toggle {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    nav:not(.menu-ready) { position: static; flex-wrap: wrap; gap: 1rem; }
+    nav:not(.menu-ready) .nav-links {
+      display: flex;
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
     .theme-toggle { margin-right: 0.8rem; }
     .nav-links {
       display: none;
@@ -753,7 +771,7 @@
       padding: 1.5rem;
       gap: 1.2rem;
     }
-    .nav-links.open { display: flex; }
+    .mobile-toggle[aria-expanded="true"] + .nav-links { display: flex; }
     .hero { padding: 7rem 1.5rem 3rem; }
     section { padding: 4rem 1.5rem; }
     .hero-cta { flex-direction: column; }
@@ -775,14 +793,14 @@
 
 <nav id="navbar">
   <a href="#" class="nav-logo">muqeethlab.dev</a>
-  <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme" hidden>
     <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
   </button>
-  <button class="mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu">
+  <button class="mobile-toggle" id="menu-toggle" type="button" aria-controls="site-links" aria-expanded="false" aria-label="Navigation menu">
     <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
   </button>
-  <ul class="nav-links">
+  <ul class="nav-links" id="site-links">
     <li><a href="#about">About</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#publications">Publications</a></li>
@@ -1030,20 +1048,58 @@
 </footer>
 
 <script>
+  const nav = document.getElementById('navbar');
+  const menuToggle = document.getElementById('menu-toggle');
+  const siteLinks = document.getElementById('site-links');
+
+  function setMenuOpen(open) {
+    menuToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  menuToggle.addEventListener('click', () => {
+    setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  siteLinks.addEventListener('click', event => {
+    if (event.target.closest('a')) setMenuOpen(false);
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      menuToggle.focus();
+    }
+  });
+
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) setMenuOpen(false);
+  });
+
+  window.matchMedia('(max-width: 768px)').addEventListener('change', () => setMenuOpen(false));
+  nav.classList.add('menu-ready');
+
   // Theme Toggle
   (function() {
-    const saved = localStorage.getItem('theme');
-    if (saved) document.documentElement.setAttribute('data-theme', saved);
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    } catch {
+      // The theme can still be changed for this page when storage is unavailable.
+    }
     const btn = document.getElementById('theme-toggle');
+    btn.hidden = false;
     btn.addEventListener('click', function() {
       const current = document.documentElement.getAttribute('data-theme');
       const next = current === 'light' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // The selected theme applies to the current page.
+      }
     });
   })();
 
-  const nav = document.getElementById('navbar');
   window.addEventListener('scroll', () => {
     nav.classList.toggle('scrolled', window.scrollY > 50);
   });
@@ -1056,12 +1112,6 @@
   }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
   revealEls.forEach(el => observer.observe(el));
   document.documentElement.classList.add('scroll-effects');
-
-  document.querySelectorAll('.nav-links a').forEach(link => {
-    link.addEventListener('click', () => {
-      document.querySelector('.nav-links').classList.remove('open');
-    });
-  });
 
   // Terminal Typing Animation
   (function() {
