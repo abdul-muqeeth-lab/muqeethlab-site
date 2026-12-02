@@ -1,0 +1,12 @@
+# Private development files do not belong in the public website.
+.git
+.github/
+.gitignore
+.assetsignore
+.gitlab-ci.yml
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
+wp-config.php
