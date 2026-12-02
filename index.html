@@ -16,7 +16,7 @@
     --bg-card: #161616;
     --text-primary: #f0efe9;
     --text-secondary: #8a8880;
-    --text-muted: #5a5850;
+    --text-muted: #96948c;
     --accent: #c8ff00;
     --accent-dim: rgba(200, 255, 0, 0.08);
     --accent-glow: rgba(200, 255, 0, 0.15);
@@ -32,7 +32,7 @@
     --bg-card: #ffffff;
     --text-primary: #1a1a18;
     --text-secondary: #555550;
-    --text-muted: #888880;
+    --text-muted: #62625b;
     --accent: #5a8a00;
     --accent-dim: rgba(90, 138, 0, 0.08);
     --accent-glow: rgba(90, 138, 0, 0.12);
@@ -56,7 +56,7 @@
   ::selection { background: var(--accent); color: var(--bg); }
 
   section, .project-card, .service-card, .pub-item, .blog-card,
-  .affil-icon, .subscribe-form input, nav, footer, .metrics-bar {
+  .affil-icon, nav, footer, .metrics-bar {
     transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
 
@@ -291,12 +291,11 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .metric-item.fade-metric .metric-value {
+  .scroll-effects .metric-item.fade-metric:not(.visible) .metric-value {
     opacity: 0;
-    transition: opacity 0.8s ease;
   }
-  .metric-item.fade-metric.visible .metric-value {
-    opacity: 1;
+  .metric-item.fade-metric .metric-value {
+    transition: opacity 0.8s ease;
   }
   @media (max-width: 768px) {
     .metrics-bar { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; padding: 2rem 1.5rem; }
@@ -311,14 +310,11 @@
     letter-spacing: 0.2em;
     text-transform: uppercase;
     margin-bottom: 1rem;
-    transform: translateX(-15px);
-    opacity: 0;
     transition: transform 0.5s ease, opacity 0.5s ease;
   }
-  .reveal.visible .section-label,
-  .affiliations.visible .section-label {
-    transform: translateX(0);
-    opacity: 1;
+  .scroll-effects .reveal:not(.visible) .section-label {
+    transform: translateX(-15px);
+    opacity: 0;
   }
   .section-title {
     font-size: clamp(2rem, 4vw, 3rem);
@@ -566,6 +562,19 @@
     color: var(--text-muted);
   }
 
+  .research-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    margin-top: 0.75rem;
+  }
+  .research-links a, .writing-contact a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .research-links a:hover, .writing-contact a:hover { color: var(--accent); }
+
   /* BLOG */
   .blog-grid {
     display: grid;
@@ -605,51 +614,9 @@
     font-weight: 300;
     line-height: 1.6;
   }
-  .blog-subscribe {
-    margin-top: 2.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-    max-width: 420px;
-  }
-  .blog-subscribe p {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-  .subscribe-form {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .subscribe-form input {
-    flex: 1;
-    padding: 0.7rem 1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .subscribe-form input::placeholder { color: var(--text-muted); }
-  .subscribe-form input:focus { border-color: var(--accent); }
-  .subscribe-form button {
-    padding: 0.7rem 1.2rem;
-    background: var(--accent);
-    color: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 500;
-    border: none;
-    cursor: pointer;
-    letter-spacing: 0.03em;
-    transition: transform 0.2s;
-  }
-  .subscribe-form button:hover { transform: translateY(-1px); }
+  .writing-contact { margin-top: 2rem; }
   @media (max-width: 768px) {
     .blog-grid { grid-template-columns: 1fr; }
-    .subscribe-form { flex-direction: column; }
   }
 
   /* SERVICES */
@@ -797,14 +764,10 @@
   }
 
   /* SCROLL REVEAL */
-  .reveal {
+  .reveal { transition: opacity 0.6s ease, transform 0.6s ease; }
+  .scroll-effects .reveal:not(.visible) {
     opacity: 0;
     transform: translateY(30px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-  }
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
   }
 </style>
 </head>
@@ -841,11 +804,11 @@
 
 <div class="metrics-bar reveal" id="metrics-bar">
   <div class="metric-item" data-target="5" data-suffix="+">
-    <div class="metric-value">0</div>
+    <div class="metric-value">5+</div>
     <div class="metric-label">LLMs Orchestrated</div>
   </div>
   <div class="metric-item" data-target="3">
-    <div class="metric-value">0</div>
+    <div class="metric-value">3</div>
     <div class="metric-label">Research Domains</div>
   </div>
   <div class="metric-item fade-metric">
@@ -863,7 +826,7 @@
   <h2 class="section-title">Abdul Muqeeth</h2>
   <div class="about-content">
     <p>I'm a <strong>Health Informatics researcher</strong> at Indiana University Indianapolis, working in the <strong>Luddy School of Informatics</strong>. My work sits at the intersection of biomedical science, large language models, and systems engineering.</p>
-    <p>I design and build <strong>multi-model LLM pipelines</strong> that extract, classify, and structure clinical data from unstructured biomedical text. I hold an <strong>MS in Bioinformatics</strong> from IU Indianapolis and begin my <strong>PhD in Health Informatics</strong> in Fall 2026.</p>
+    <p>I design and build <strong>multi-model LLM pipelines</strong> that extract, classify, and structure clinical data from unstructured biomedical text. I’m a <strong>PhD student in Health Informatics</strong> at IU Indianapolis, where I also earned my <strong>MS in Bioinformatics</strong>. I study which clinical trial eligibility criteria can be assessed using electronic health records.</p>
     <p>If you need someone who understands both the biology and the engineering, <strong>let's talk.</strong></p>
   </div>
 </section>
@@ -929,9 +892,9 @@
     </div>
 
     <div class="project-card">
-      <div class="project-tag">Clinical NLP · Accepted at AMIA 2026</div>
+      <div class="project-tag">Clinical NLP · AMIA 2026</div>
       <h3>Multi-Model LLM Consensus Framework for Clinical Trial Eligibility</h3>
-      <p>Developed a multi-model LLM consensus approach to identify EHR-predictable eligibility criteria in NSCLC immunotherapy trials. Accepted as an oral presentation at AMIA 2026 Amplify in Denver.</p>
+      <p>Developed a multi-model LLM consensus approach to identify EHR-predictable eligibility criteria in NSCLC immunotherapy trials. The paper was accepted for an oral presentation at AMIA 2026 Amplify in Denver.</p>
       <div class="project-tech">
         <span>LLMs</span>
         <span>Clinical NLP</span>
@@ -948,9 +911,16 @@
   <h2 class="section-title">Research Output</h2>
   <div class="pub-list">
     <div class="pub-item">
-      <div class="pub-type">Oral Presentation · AMIA 2026 Amplify</div>
+      <div class="pub-type">Poster · AMIA 2026 Annual Symposium</div>
+      <h3>Cross-Disease Analysis of Clinical Trial Eligibility Traits in Comparative Effectiveness Research Using LLM-Based Extraction</h3>
+      <p class="pub-meta">Abdul Muqeeth and Yan Zhuang · Dallas, TX · November 2026</p>
+      <p class="research-links"><a href="https://amia.secure-platform.com/symposium/solicitations/102018/sessiongallery/95397#:~:text=Cross-Disease%20Analysis%20of%20Clinical%20Trial%20Eligibility%20Traits">View poster 161 in the AMIA program</a></p>
+    </div>
+    <div class="pub-item">
+      <div class="pub-type">Proceedings paper and oral presentation · AMIA 2026 Amplify</div>
       <h3>A Multi-Model LLM Consensus Framework to Identify EHR-Predictable Eligibility Criteria in NSCLC Immunotherapy Trials</h3>
       <p class="pub-meta">Abdul Muqeeth, Yu Huang, Jiang Bian, Hao Liu, Yan Zhuang · Denver, CO · May 2026</p>
+      <p class="research-links"><a href="https://pubmed.ncbi.nlm.nih.gov/42317858/">Read the paper on PubMed</a> <a href="https://github.com/abfnu090/clinical-trial-eligibility-classification">View the project code</a></p>
     </div>
     <div class="pub-item">
       <div class="pub-type">First Prize · International Conference</div>
@@ -980,13 +950,7 @@
       <p>How I went from computational biology to building AI systems for clinical research.</p>
     </div>
   </div>
-  <div class="blog-subscribe">
-    <p>Subscribe to get notified when I publish.</p>
-    <div class="subscribe-form">
-      <input type="email" placeholder="your@email.com" aria-label="Email for notifications">
-      <button type="button">Notify me</button>
-    </div>
-  </div>
+  <p class="writing-contact"><a href="mailto:abdul@muqeethlab.dev?subject=Question%20about%20your%20research%20writing">Email me about an upcoming article</a></p>
 </section>
 
 <section id="services" class="reveal">
@@ -1053,9 +1017,9 @@
     <p>Got a project that needs someone who understands both the biology and the engineering? I'm available for consulting, contract research, and pipeline development.</p>
     <a href="mailto:abdul@muqeethlab.dev" class="contact-email">abdul@muqeethlab.dev</a>
     <div class="contact-links">
-      <a href="#" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="#" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="#" target="_blank" rel="noopener">Google Scholar ↗</a>
+      <a href="https://github.com/abdul-muqeeth-lab" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/muqeethlab" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://scholar.google.com/citations?user=Lxh-u9wAAAAJ" target="_blank" rel="noopener">Google Scholar ↗</a>
     </div>
   </div>
 </section>
@@ -1091,6 +1055,7 @@
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
   revealEls.forEach(el => observer.observe(el));
+  document.documentElement.classList.add('scroll-effects');
 
   document.querySelectorAll('.nav-links a').forEach(link => {
     link.addEventListener('click', () => {
@@ -1166,6 +1131,7 @@
             const suffix = item.dataset.suffix || '';
             const valueEl = item.querySelector('.metric-value');
             let current = 0;
+            valueEl.textContent = current + suffix;
             const duration = 1500;
             const stepTime = duration / target;
             const timer = setInterval(function() {
